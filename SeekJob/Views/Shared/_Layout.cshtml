@@ -1,0 +1,84 @@
+﻿@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "SeekJob";
+    var fullTitle = pageTitle.Contains("SeekJob") ? pageTitle : pageTitle + " - SeekJob";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>@fullTitle</title>
+    <partial name="_SeoHead" />
+    <partial name="_AdSenseHead" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/seekjob.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="sj-header sticky-top">
+        <nav class="navbar navbar-expand-md">
+            <div class="container">
+                <a class="navbar-brand sj-brand" href="/">Seek<span>Job</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sjNav"
+                        aria-controls="sjNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="sjNav">
+                    <partial name="_AuthLinks" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="sj-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <a class="sj-brand" href="/">Seek<span>Job</span></a>
+                    <p class="mt-2 mb-0">Jobs and opportunities in Nigeria. Free for job seekers. Every listing is reviewed before it goes live.</p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>Explore</h6>
+                    <a href="/jobs">Browse jobs</a>
+                    <a href="/about">About</a>
+                    <a href="/contact">Contact</a>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h6>Employers</h6>
+                    <a href="/account/register">Post a job</a>
+                    <a href="/account/login">Employer login</a>
+                    <a href="/home/privacy">Privacy policy</a>
+                </div>
+            </div>
+            <div class="sj-footer-bottom">&copy; @DateTime.UtcNow.Year SeekJob. Never pay money to get a job.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Stop double-clicks on slow connections: lock the submit button for up to 10 seconds
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (form.hasAttribute('data-no-lock')) return;
+            var btn = form.querySelector('button[type=submit], input[type=submit]');
+            if (!btn) return;
+            setTimeout(function () {
+                var label = btn.textContent;
+                btn.disabled = true;
+                if (btn.tagName === 'BUTTON') btn.textContent = 'Please wait...';
+                setTimeout(function () {
+                    btn.disabled = false;
+                    if (btn.tagName === 'BUTTON') btn.textContent = label;
+                }, 10000);
+            }, 0);
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

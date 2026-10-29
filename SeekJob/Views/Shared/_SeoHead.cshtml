@@ -1,0 +1,25 @@
+﻿@inject IConfiguration Config
+@{
+    var siteName = Config["Site:Name"] ?? "SeekJob";
+    var configured = Config["Site:BaseUrl"]?.TrimEnd('/');
+    var baseUrl = string.IsNullOrWhiteSpace(configured)
+        ? $"{Context.Request.Scheme}://{Context.Request.Host}"
+        : configured;
+
+    var title = ViewData["Title"]?.ToString() ?? siteName;
+    var description = ViewData["Description"]?.ToString()
+        ?? "Find the latest jobs, internships, scholarships and opportunities in Nigeria. Free for job seekers.";
+    var canonical = baseUrl + Context.Request.Path;
+    var noIndex = ViewData["NoIndex"] as bool? ?? false;
+}
+<meta name="description" content="@description" />
+<link rel="canonical" href="@canonical" />
+@if (noIndex)
+{
+    <meta name="robots" content="noindex, follow" />
+}
+<meta property="og:site_name" content="@siteName" />
+<meta property="og:title" content="@title" />
+<meta property="og:description" content="@description" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="@canonical" />

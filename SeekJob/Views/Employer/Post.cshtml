@@ -1,0 +1,105 @@
+﻿@model SeekJob.ViewModels.PostListingVm
+@{ ViewData["Title"] = "Post a job"; }
+
+<h1 class="h3 mb-3">Post a job or opportunity</h1>
+
+<form asp-action="Post" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="e.g. Customer Service Representative" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="">Select category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-3">
+            <label asp-for="OpportunityType" class="form-label"></label>
+            <select asp-for="OpportunityType" asp-items="Html.GetEnumSelectList<SeekJob.Models.OpportunityType>()" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="JobType" class="form-label"></label>
+            <select asp-for="JobType" asp-items="Html.GetEnumSelectList<SeekJob.Models.JobType>()" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="WorkMode" class="form-label"></label>
+            <select asp-for="WorkMode" asp-items="Html.GetEnumSelectList<SeekJob.Models.WorkMode>()" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ExperienceLevel" class="form-label"></label>
+            <select asp-for="ExperienceLevel" asp-items="Html.GetEnumSelectList<SeekJob.Models.ExperienceLevel>()" class="form-select"></select>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="State" class="form-label"></label>
+               <select asp-for="State" class="form-select">
+                <option value="">Select state</option>
+                @foreach (var s in SeekJob.Models.NigeriaStates.All)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+            <span asp-validation-for="State" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control" placeholder="e.g. Ikeja" />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="SalaryMin" class="form-label"></label>
+            <input asp-for="SalaryMin" class="form-control" />
+            <span asp-validation-for="SalaryMin" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SalaryMax" class="form-label"></label>
+            <input asp-for="SalaryMax" class="form-control" />
+            <span asp-validation-for="SalaryMax" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="8"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Requirements" class="form-label"></label>
+            <textarea asp-for="Requirements" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="col-12">
+            <h2 class="h6 mt-2 mb-0">How should people apply?</h2>
+            <div class="form-text">Fill in at least one. Everything you fill in will be shown publicly on the listing.</div>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ApplyUrl" class="form-label"></label>
+            <input asp-for="ApplyUrl" class="form-control" placeholder="https://..." />
+            <span asp-validation-for="ApplyUrl" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ApplyEmail" class="form-label"></label>
+            <input asp-for="ApplyEmail" class="form-control" placeholder="jobs@company.com" />
+            <span asp-validation-for="ApplyEmail" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ApplyWhatsApp" class="form-label"></label>
+            <input asp-for="ApplyWhatsApp" class="form-control" placeholder="08012345678" />
+            <span asp-validation-for="ApplyWhatsApp" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4 small">
+        Every listing is reviewed before it goes live. Never ask applicants to pay money.
+    </div>
+
+    <button type="submit" class="btn btn-success">Submit for review</button>
+    <a href="/employer/dashboard" class="btn btn-link">Cancel</a>
+</form>

@@ -1,0 +1,15 @@
+﻿@model string
+@inject IConfiguration Config
+@{
+    var pub = Config["Ads:PublisherId"];
+    var slotId = Config["Ads:Slots:" + Model];
+}
+@if (Config.GetValue<bool>("Ads:Enabled") && !string.IsNullOrWhiteSpace(pub) && !string.IsNullOrWhiteSpace(slotId))
+{
+    <div class="my-3 text-center">
+        <ins class="adsbygoogle" style="display:block"
+             data-ad-client="@pub" data-ad-slot="@slotId"
+             data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+}

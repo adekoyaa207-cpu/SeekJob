@@ -1,0 +1,109 @@
+﻿@model SeekJob.Models.Listing
+@{ ViewData["Title"] = "Review: " + Model.Title; }
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<a href="/admin" class="small">&larr; Back to queue</a>
+
+<div class="d-flex justify-content-between align-items-start mt-2">
+    <h1 class="h3">@Model.Title</h1>
+    <span class="badge bg-secondary">@Model.Status</span>
+</div>
+
+<div class="text-muted mb-3">
+    @Model.EmployerProfile.CompanyName
+    &bull; @(Model.City != null ? Model.City + ", " : "")@Model.State
+    &bull; @Model.OpportunityType &bull; @Model.JobType &bull; @Model.WorkMode
+    &bull; @Model.ExperienceLevel &bull; @Model.Category.Name
+</div>
+
+@if (Model.SalaryMin.HasValue)
+{
+    <p><strong>Salary:</strong> &#8358;@Model.SalaryMin.Value.ToString("N0")@(Model.SalaryMax.HasValue ? " - \u20A6" + Model.SalaryMax.Value.ToString("N0") : "")</p>
+}
+
+<h2 class="h5">Description</h2>
+<div style="white-space:pre-line">@Model.Description</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Requirements))
+{
+    <h2 class="h5 mt-4">Requirements</h2>
+    <div style="white-space:pre-line">@Model.Requirements</div>
+}
+
+<h2 class="h5 mt-4">How to apply</h2>
+<ul>
+    @if (!string.IsNullOrWhiteSpace(Model.ApplyUrl))
+    {
+        <li>Link: <a href="@Model.ApplyUrl" target="_blank" rel="nofollow noopener">@Model.ApplyUrl</a></li>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ApplyEmail))
+    {
+        <li>Email: @Model.ApplyEmail</li>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ApplyWhatsApp))
+    {
+        <li>WhatsApp: +@Model.ApplyWhatsApp</li>
+    }
+</ul>
+
+@if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+{
+    <div class="alert alert-warning">Previous rejection reason: @Model.RejectionReason</div>
+}
+
+@{
+    var reports = ViewBag.Reports as List<SeekJob.Models.ListingReport> ?? new List<SeekJob.Models.ListingReport>();
+}
+
+@if (reports.Any())
+{
+    <div class="card border-danger mb-4">
+        <div class="card-header bg-danger text-white">Reports from visitors (@reports.Count)</div>
+        <ul class="list-group list-group-flush">
+            @foreach (var r in reports)
+            {
+                <li class="list-group-item">
+                    <strong>@r.Reason</strong>
+                    <span class="text-muted small"> &bull; @r.CreatedAt.LocalTime("datetime")</span>
+                    @if (!string.IsNullOrWhiteSpace(r.Details))
+                    {
+                        <div class="mt-1" style="white-space:pre-line">@r.Details</div>
+                    }
+                </li>
+            }
+        </ul>
+        <div class="card-footer">
+            <form asp-action="DismissReports" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Dismiss reports (listing is fine, keep it live)</button>
+            </form>
+        </div>
+    </div>
+}
+
+<hr />
+
+<div class="row g-4">
+    <div class="col-md-4">
+        @if (Model.Status != SeekJob.Models.ListingStatus.Published)
+        {
+            <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-success w-100">Approve and publish (30 days)</button>
+            </form>
+        }
+    </div>
+
+    <div class="col-md-8">
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+            <label class="form-label">Take down or reject with a reason (the employer will see this)</label>
+            <textarea name="reason" class="form-control mb-2" rows="3"
+                      placeholder="e.g. Looks like a paid-application scam. Remove the registration fee."></textarea>
+            <button type="submit" class="btn btn-outline-danger">
+                @(Model.Status == SeekJob.Models.ListingStatus.Published ? "Take down" : "Reject")
+            </button>
+        </form>
+    </div>
+</div>

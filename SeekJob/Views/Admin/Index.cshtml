@@ -1,0 +1,144 @@
+﻿@model SeekJob.Controllers.AdminController.AdminIndexVm
+@{ ViewData["Title"] = "Admin dashboard"; }
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<h1 class="h3 mb-3">Dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card h-100 border-success">
+            <div class="card-body">
+                <div class="text-muted small">Employers</div>
+                <div class="display-6">@Model.Employers.ToString("N0")</div>
+                <div class="small text-success">+@Model.NewEmployers7d this week</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Live listings</div>
+                <div class="display-6">@Model.Published.ToString("N0")</div>
+                <div class="small text-muted">@Model.Rejected rejected</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 @(Model.Pending > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="text-muted small">Waiting for review</div>
+                <div class="display-6">@Model.Pending.ToString("N0")</div>
+                @if (Model.Pending > 0)
+                {
+                    <a class="small" href="/admin?status=PendingReview">Review now</a>
+                }
+                else
+                {
+                    <div class="small text-muted">All caught up</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 border-primary">
+            <div class="card-body">
+                <div class="text-muted small">Job page views</div>
+                <div class="display-6">@Model.TotalViews.ToString("N0")</div>
+                <div class="small text-muted">Job seekers don't register</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Reported > 0 && !Model.ShowReported)
+{
+    <div class="alert alert-danger">
+        <strong>@Model.Reported</strong> listing(s) have been reported by visitors.
+        <a href="/admin?view=reported" class="alert-link">Review reports</a>
+    </div>
+}
+
+@if (Model.RecentEmployers.Any())
+{
+    <h2 class="h5">Recent employers</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>Company</th><th>Email</th><th>Joined</th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.RecentEmployers)
+                {
+                    <tr>
+                        <td>@e.Company</td>
+                        <td>@e.Email</td>
+                        <td>@e.JoinedAt.LocalTime("date")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5">Review listings</h2>
+
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+        <a class="nav-link @(!Model.ShowReported && Model.Status == SeekJob.Models.ListingStatus.PendingReview ? "active" : "")"
+           href="/admin?status=PendingReview">Pending (@Model.Pending)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(!Model.ShowReported && Model.Status == SeekJob.Models.ListingStatus.Published ? "active" : "")"
+           href="/admin?status=Published">Published (@Model.Published)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(!Model.ShowReported && Model.Status == SeekJob.Models.ListingStatus.Rejected ? "active" : "")"
+           href="/admin?status=Rejected">Rejected (@Model.Rejected)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model.ShowReported ? "active bg-danger" : "text-danger")"
+           href="/admin?view=reported">Reported (@Model.Reported)</a>
+    </li>
+</ul>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">Nothing here.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    @if (Model.ShowReported) { <th>Reports</th> } else { <th>Submitted</th> }
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Items)
+                {
+                    <tr>
+                        <td>@l.Title</td>
+                        <td>@l.EmployerProfile.CompanyName</td>
+                        <td>@(l.City != null ? l.City + ", " : "")@l.State</td>
+                        @if (Model.ShowReported)
+                        {
+                            <td><span class="badge bg-danger">@l.ReportCount</span></td>
+                        }
+                        else
+                        {
+                            <td>@l.CreatedAt.LocalTime("datetime")</td>
+                        }
+                        <td><a class="btn btn-sm btn-outline-primary" href="/admin/review/@l.Id">Review</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

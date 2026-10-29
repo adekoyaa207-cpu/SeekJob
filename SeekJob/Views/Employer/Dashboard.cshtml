@@ -1,0 +1,60 @@
+﻿@model List<SeekJob.Models.Listing>
+@{
+    ViewData["Title"] = "My listings";
+}
+
+@if (TempData["Success"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My listings</h1>
+    <a class="btn btn-primary" href="/employer/post">Post a job</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You haven't posted anything yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Title</th><th>Status</th><th>Submitted</th><th>Views</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    var cls = l.Status switch
+                    {
+                        SeekJob.Models.ListingStatus.Published => "bg-success",
+                        SeekJob.Models.ListingStatus.PendingReview => "bg-warning text-dark",
+                        SeekJob.Models.ListingStatus.Rejected => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td>
+                            @if (l.Status == SeekJob.Models.ListingStatus.Published)
+                            {
+                                <a href="/job/@l.Slug">@l.Title</a>
+                            }
+                            else
+                            {
+                                @l.Title
+                            }
+                            @if (l.Status == SeekJob.Models.ListingStatus.Rejected && !string.IsNullOrWhiteSpace(l.RejectionReason))
+                            {
+                                <div class="small text-danger">Reason: @l.RejectionReason</div>
+                            }
+                        </td>
+                        <td><span class="badge @cls">@l.Status</span></td>
+                        <td>@l.CreatedAt.LocalTime("date")</td>
+                        <td>@l.ViewCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

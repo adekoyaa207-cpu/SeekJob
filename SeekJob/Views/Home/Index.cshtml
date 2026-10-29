@@ -1,0 +1,140 @@
+﻿@using SeekJob.ViewModels
+@{
+    ViewData["Title"] = "SeekJob - Jobs & Opportunities in Nigeria";
+    ViewData["Description"] = "Find the latest jobs, internships and opportunities in Nigeria. Free to browse, and every listing is reviewed before it goes live.";
+    var employerUrl = User.IsInRole("Employer") ? "/employer/dashboard" : "/account/register";
+    var hotStates = new[] { "Lagos", "FCT (Abuja)", "Rivers", "Oyo", "Kano", "Ogun" };
+
+    var statePicker = new PickerVm
+    {
+        Name = "state",
+        Title = "Choose a state",
+        AllLabel = "All of Nigeria",
+        Searchable = true,
+        Large = true,
+        Options = SeekJob.Models.NigeriaStates.All.Select(s => new PickerOption(s, s)).ToList()
+    };
+}
+
+<style>
+    .sj-pick {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        padding: 22px;
+        border-radius: 18px;
+        color: #fff !important;
+        text-decoration: none !important;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .18);
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .sj-pick:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, .25);
+        color: #fff !important;
+    }
+    .sj-pick-seek     { background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); }
+    .sj-pick-employer { background: linear-gradient(135deg, #1d4ed8 0%, #6366f1 100%); }
+
+    .sj-pick-top { display: flex; align-items: center; gap: 14px; }
+    .sj-pick-icon {
+        flex: 0 0 auto;
+        width: 52px; height: 52px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem;
+        background: rgba(255, 255, 255, .22);
+        border-radius: 14px;
+    }
+    .sj-pick h2 { margin: 0; font-size: 1.3rem; font-weight: 800; color: #fff; }
+    .sj-pick p  { margin: 0; color: rgba(255, 255, 255, .92); font-size: .95rem; }
+    .sj-pick-go {
+        align-self: flex-start;
+        margin-top: 4px;
+        padding: 9px 16px;
+        background: #fff;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: .95rem;
+    }
+    .sj-pick-seek .sj-pick-go     { color: #0f766e; }
+    .sj-pick-employer .sj-pick-go { color: #1d4ed8; }
+
+    @@media (max-width: 575.98px) {
+        .sj-pick { padding: 18px; }
+        .sj-pick h2 { font-size: 1.15rem; }
+    }
+</style>
+
+<section class="sj-hero mb-4 mb-md-5">
+    <h1 class="fw-bold mb-2">Find your next job in Nigeria</h1>
+    <p class="lead mb-4" style="opacity:.9">Real vacancies, reviewed before they go live. Free for job seekers, no account needed.</p>
+
+    <form method="get" action="/jobs" class="sj-search row g-2 mx-0" data-no-lock>
+        <div class="col-12 col-md-5">
+            <input name="q" class="form-control form-control-lg" placeholder="Job title or keyword" aria-label="Job title or keyword" />
+        </div>
+        <div class="col-12 col-md-4">
+            <partial name="_Picker" model="statePicker" />
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+            <button class="btn btn-primary btn-lg">Search jobs</button>
+        </div>
+    </form>
+
+    <div class="mt-3">
+        <span class="small" style="opacity:.8">Popular:</span>
+        @foreach (var s in hotStates)
+        {
+            <a class="sj-chip-link" href="/jobs?state=@Uri.EscapeDataString(s)">@s</a>
+        }
+    </div>
+</section>
+
+<div class="row g-3 mb-4 mb-md-5">
+    <div class="col-md-6">
+        <a href="/jobs" class="sj-pick sj-pick-seek">
+            <div class="sj-pick-top">
+                <span class="sj-pick-icon" aria-hidden="true">&#128269;</span>
+                <h2>I am seeking a job</h2>
+            </div>
+            <p>Browse and search vacancies. No account, no CV upload, no fees.</p>
+            <span class="sj-pick-go">Browse jobs &rarr;</span>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a href="@employerUrl" class="sj-pick sj-pick-employer">
+            <div class="sj-pick-top">
+                <span class="sj-pick-icon" aria-hidden="true">&#128188;</span>
+                <h2>I want to employ</h2>
+            </div>
+            <p>Create an employer account and post your vacancy in minutes.</p>
+            <span class="sj-pick-go">Post a job &rarr;</span>
+        </a>
+    </div>
+</div>
+
+<h2 class="h4 fw-bold mb-3">How SeekJob works</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="sj-card p-3 h-100">
+            <span class="sj-step-num mb-2">1</span>
+            <h3 class="h6 fw-bold">Search</h3>
+            <p class="text-muted small mb-0">Filter by state, category or keyword. No sign-up needed.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sj-card p-3 h-100">
+            <span class="sj-step-num mb-2">2</span>
+            <h3 class="h6 fw-bold">Apply directly</h3>
+            <p class="text-muted small mb-0">Apply on the employer's website, by email or on WhatsApp.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sj-card p-3 h-100">
+            <span class="sj-step-num mb-2">3</span>
+            <h3 class="h6 fw-bold">Stay safe</h3>
+            <p class="text-muted small mb-0">Every listing is reviewed, and you can report anything suspicious. Never pay to get a job.</p>
+        </div>
+    </div>
+</div>

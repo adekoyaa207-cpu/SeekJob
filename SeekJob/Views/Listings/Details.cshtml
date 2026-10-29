@@ -1,0 +1,191 @@
+﻿@inject IConfiguration Config
+@model SeekJob.Models.Listing
+@{
+    ViewData["Title"] = Model.Title + " - " + Model.EmployerProfile.CompanyName;
+
+    var hasUrl = !string.IsNullOrWhiteSpace(Model.ApplyUrl);
+    var hasEmail = !string.IsNullOrWhiteSpace(Model.ApplyEmail);
+    var hasWhatsApp = !string.IsNullOrWhiteSpace(Model.ApplyWhatsApp);
+    var waText = Uri.EscapeDataString("Hello, I am interested in the " + Model.Title + " position I saw on SeekJob.");
+    var mailSubject = Uri.EscapeDataString("Application: " + Model.Title);
+    var mailBody = Uri.EscapeDataString("Hello,\n\nI am applying for the " + Model.Title + " position I saw on SeekJob.\n\n");
+    var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" + Uri.EscapeDataString(Model.ApplyEmail ?? "") + "&su=" + mailSubject + "&body=" + mailBody;
+    var mailtoUrl = "mailto:" + Model.ApplyEmail + "?subject=" + mailSubject + "&body=" + mailBody;
+    var expired = Model.ExpiresAt.HasValue && Model.ExpiresAt < DateTime.UtcNow;
+    var loc = (Model.City != null ? Model.City + ", " : "") + Model.State;
+    var plain = System.Text.RegularExpressions.Regex.Replace(Model.Description, @"\s+", " ").Trim();
+    if (plain.Length > 110) { plain = plain[..110].TrimEnd() + "..."; }
+    ViewData["Description"] = Model.Title + " at " + Model.EmployerProfile.CompanyName + " in " + loc + ". " + plain;
+    ViewData["NoIndex"] = expired;
+}
+   <article class="sj-panel">
+<a href="/jobs" class="small">&larr; All jobs</a>
+<h1 class="h3 mt-2">@Model.Title</h1>
+<div class="text-muted mb-3">
+    @Model.EmployerProfile.CompanyName &bull; @(Model.City != null ? Model.City + ", " : "")@Model.State
+    &bull; @Model.JobType &bull; @Model.WorkMode &bull; @Model.Category.Name
+</div>
+
+@if (Model.ExpiresAt < DateTime.UtcNow)
+{
+    <div class="alert alert-secondary">This listing has expired.</div>
+}
+
+@if (TempData["Reported"] is string reportedMsg)
+{
+    <div class="alert alert-success">@reportedMsg</div>
+}
+
+@if (Model.SalaryMin.HasValue)
+{
+    <p><strong>Salary:</strong> &#8358;@Model.SalaryMin.Value.ToString("N0")@(Model.SalaryMax.HasValue ? " - \u20A6" + Model.SalaryMax.Value.ToString("N0") : "")</p>
+}
+
+<h2 class="h5">Description</h2>
+<div style="white-space:pre-line">@Model.Description</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Requirements))
+{
+    <h2 class="h5 mt-4">Requirements</h2>
+    <div style="white-space:pre-line">@Model.Requirements</div>
+}
+
+<partial name="_AdSlot" model="@("job-below-description")" />
+
+   <h2 class="h5 mt-4" id="apply">How to apply</h2>
+
+@if (hasUrl)
+{
+    <div class="mb-3">
+        <a class="btn btn-success" href="@Model.ApplyUrl" target="_blank" rel="nofollow noopener">Apply on employer's website</a>
+    </div>
+}
+
+@if (hasEmail)
+{
+    <div class="mb-3">
+        <div class="small text-muted mb-1">Apply by email</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <code class="fs-6 px-2 py-1 bg-light border rounded user-select-all">@Model.ApplyEmail</code>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    data-copy="@Model.ApplyEmail" onclick="copyText(this.dataset.copy, this)">Copy email</button>
+                       <a class="btn btn-outline-danger btn-sm" href="@gmailUrl" target="_blank" rel="noopener">Write in Gmail</a>
+            <a class="btn btn-outline-primary btn-sm" href="@mailtoUrl">Other mail app</a>
+        </div>
+    </div>
+}
+
+@if (hasWhatsApp)
+{
+    <div class="mb-3">
+        <div class="small text-muted mb-1">Apply on WhatsApp</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <code class="fs-6 px-2 py-1 bg-light border rounded user-select-all">+@Model.ApplyWhatsApp</code>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    data-copy="+@Model.ApplyWhatsApp" onclick="copyText(this.dataset.copy, this)">Copy number</button>
+            <a class="btn btn-success btn-sm" target="_blank" rel="nofollow noopener"
+               href="https://wa.me/@Model.ApplyWhatsApp?text=@waText">Chat on WhatsApp</a>
+        </div>
+    </div>
+}
+
+<p class="small text-muted mt-4">Never pay money to get a job. <a href="/Job/@Model.Slug/report">Report this listing</a></p>
+
+<script>
+    function copyText(text, btn) {
+        var original = btn.textContent;
+        function done() {
+            btn.textContent = "Copied!";
+            setTimeout(function () { btn.textContent = original; }, 1800);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done);
+        } else {
+            var t = document.createElement("textarea");
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand("copy");
+            document.body.removeChild(t);
+            done();
+        }
+    }
+</script>
+   </article>
+
+   <div class="d-md-none" style="height:4.5rem"></div>
+   <div class="sj-apply-bar d-md-none">
+       <a class="btn btn-primary btn-lg w-100" href="#apply">How to apply</a>
+   </div>
+@if (!expired && Model.OpportunityType == SeekJob.Models.OpportunityType.Job && Model.PublishedAt.HasValue)
+{
+    string empType = Model.JobType switch
+    {
+        SeekJob.Models.JobType.FullTime => "FULL_TIME",
+        SeekJob.Models.JobType.PartTime => "PART_TIME",
+        SeekJob.Models.JobType.Contract => "CONTRACTOR",
+        SeekJob.Models.JobType.Temporary => "TEMPORARY",
+        SeekJob.Models.JobType.Volunteer => "VOLUNTEER",
+        _ => "OTHER"
+    };
+
+    var descHtml = System.Net.WebUtility.HtmlEncode(Model.Description).Replace("\r\n", "<br>").Replace("\n", "<br>");
+    if (!string.IsNullOrWhiteSpace(Model.Requirements))
+    {
+        descHtml += "<br><br><strong>Requirements</strong><br>" +
+                    System.Net.WebUtility.HtmlEncode(Model.Requirements).Replace("\r\n", "<br>").Replace("\n", "<br>");
+    }
+
+    var org = new Dictionary<string, object?>
+    {
+        ["\u0040type"] = "Organization",   // \u0040 is the @ sign
+        ["name"] = Model.EmployerProfile.CompanyName
+    };
+    if (!string.IsNullOrWhiteSpace(Model.EmployerProfile.Website))
+    {
+        org["sameAs"] = Model.EmployerProfile.Website;
+    }
+
+    var posting = new Dictionary<string, object?>
+    {
+        ["\u0040context"] = "https://schema.org",
+        ["\u0040type"] = "JobPosting",
+        ["title"] = Model.Title,
+        ["description"] = descHtml,
+        ["datePosted"] = Model.PublishedAt.Value.ToString("yyyy-MM-dd"),
+        ["employmentType"] = empType,
+        ["hiringOrganization"] = org
+    };
+
+    if (Model.ExpiresAt.HasValue)
+    {
+        posting["validThrough"] = Model.ExpiresAt.Value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+    }
+
+    if (Model.WorkMode == SeekJob.Models.WorkMode.Remote)
+    {
+        posting["jobLocationType"] = "TELECOMMUTE";
+        posting["applicantLocationRequirements"] = new Dictionary<string, object?>
+        {
+            ["\u0040type"] = "Country",
+            ["name"] = "Nigeria"
+        };
+    }
+    else
+    {
+        posting["jobLocation"] = new Dictionary<string, object?>
+        {
+            ["\u0040type"] = "Place",
+            ["address"] = new Dictionary<string, object?>
+            {
+                ["\u0040type"] = "PostalAddress",
+                ["addressLocality"] = Model.City ?? Model.State,
+                ["addressRegion"] = Model.State,
+                ["addressCountry"] = "NG"
+            }
+        };
+    }
+
+    var json = System.Text.Json.JsonSerializer.Serialize(posting);
+    <script type="application/ld+json">@Html.Raw(json)</script>
+}

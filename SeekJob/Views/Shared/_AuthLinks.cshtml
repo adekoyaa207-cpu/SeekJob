@@ -1,0 +1,26 @@
+﻿<ul class="navbar-nav ms-auto align-items-md-center">
+    <li class="nav-item"><a class="nav-link" href="/jobs">Jobs</a></li>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>
+        }
+        @if (User.IsInRole("Employer"))
+        {
+            <li class="nav-item"><a class="nav-link" href="/employer/dashboard">My Listings</a></li>
+            <li class="nav-item ms-md-2"><a class="btn btn-primary btn-sm" href="/employer/post">Post a job</a></li>
+        }
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link">Logout</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link" href="/account/login">Employer login</a></li>
+        <li class="nav-item ms-md-2"><a class="btn btn-primary btn-sm" href="/account/register">Post a job</a></li>
+    }
+</ul>

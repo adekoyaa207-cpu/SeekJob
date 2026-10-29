@@ -1,0 +1,19 @@
+﻿@{
+    int code = ViewBag.Code is int c ? c : 500;
+    string title = code switch { 404 => "Page not found", 429 => "Too many requests", _ => "Something went wrong" };
+    string text = code switch
+    {
+        404 => "The page you are looking for doesn't exist, or the job has been removed.",
+        429 => "You've made too many requests in a short time. Please wait a few minutes and try again.",
+        _ => "Something went wrong. Please try again in a moment."
+    };
+    ViewData["Title"] = title;
+    ViewData["NoIndex"] = true;
+}
+
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-muted">@code</div>
+    <h1 class="h3">@title</h1>
+    <p class="text-muted">@text</p>
+    <a class="btn btn-primary" href="/jobs">Browse jobs</a>
+</div>

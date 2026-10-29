@@ -1,0 +1,139 @@
+﻿@using SeekJob.ViewModels
+@model SeekJob.Controllers.ListingsController.IndexVm
+@functions {
+    static string Ago(DateTime? d)
+    {
+        if (!d.HasValue) return "";
+        var s = DateTime.UtcNow - d.Value;
+        if (s.TotalHours < 1) return "Just now";
+        if (s.TotalHours < 24) return ((int)s.TotalHours) + "h ago";
+        if (s.TotalDays < 2) return "Yesterday";
+        if (s.TotalDays < 30) return ((int)s.TotalDays) + " days ago";
+        return d.Value.ToString("dd MMM yyyy");
+    }
+
+    static string Nice(object value) =>
+        System.Text.RegularExpressions.Regex.Replace(value.ToString() ?? "", "(?<!^)([A-Z])", " $1");
+}
+@{
+    var heading = !string.IsNullOrWhiteSpace(Model.State) ? "Jobs in " + Model.State : "Latest Jobs in Nigeria";
+    ViewData["Title"] = heading + (Model.Page > 1 ? " - Page " + Model.Page : "");
+    ViewData["Description"] = heading + " on SeekJob. Browse and search verified vacancies, internships and opportunities. Free for job seekers.";
+
+    var statePicker = new PickerVm
+    {
+        Name = "state",
+        Title = "Choose a state",
+        AllLabel = "All states",
+        Selected = Model.State,
+        Searchable = true,
+        Options = SeekJob.Models.NigeriaStates.All.Select(s => new PickerOption(s, s)).ToList()
+    };
+
+    var categoryPicker = new PickerVm
+    {
+        Name = "categoryId",
+        Title = "Choose a category",
+        AllLabel = "All categories",
+        Selected = Model.CategoryId?.ToString(),
+        Searchable = false,
+        Options = Model.Categories.Select(c => new PickerOption(c.Id.ToString(), c.Name)).ToList()
+    };
+}
+
+<div class="mb-3">
+    <h1 class="h3 fw-bold mb-0">@heading</h1>
+    <div class="text-muted small">@Model.Total @(Model.Total == 1 ? "result" : "results")</div>
+</div>
+
+<form method="get" action="/jobs" class="sj-card p-2 p-md-3 mb-4" data-no-lock>
+    <div class="row g-2">
+        <div class="col-12 col-md-4">
+            <input name="q" value="@Model.Q" class="form-control" placeholder="Job title or keyword" aria-label="Keyword" />
+        </div>
+        <div class="col-6 col-md-3">
+            <partial name="_Picker" model="statePicker" />
+        </div>
+        <div class="col-6 col-md-3">
+            <partial name="_Picker" model="categoryPicker" />
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+            <button class="btn btn-primary">Search</button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="sj-card p-4 text-center">
+        <h2 class="h5">No jobs found</h2>
+        <p class="text-muted mb-3">Try a different keyword or clear the filters.</p>
+        <a class="btn btn-primary" href="/jobs">Clear filters</a>
+    </div>
+}
+
+@for (int i = 0; i < Model.Items.Count; i++)
+{
+    var l = Model.Items[i];
+    var featured = l.Tier != SeekJob.Models.ListingTier.Free && l.TierExpiresAt > DateTime.UtcNow;
+    var isNew = l.PublishedAt.HasValue && l.PublishedAt.Value > DateTime.UtcNow.AddDays(-3);
+    var company = l.EmployerProfile.CompanyName ?? "";
+    var initial = string.IsNullOrWhiteSpace(company) ? "?" : company.Trim().Substring(0, 1).ToUpperInvariant();
+
+    <a href="/job/@l.Slug" class="sj-card sj-job @(featured ? "is-featured" : "")">
+        <div class="sj-avatar">@initial</div>
+        <div class="flex-grow-1 min-w-0">
+            <div class="sj-job-head">
+                <h2 class="sj-job-title">@l.Title</h2>
+                <span class="sj-posted">@Ago(l.PublishedAt)</span>
+            </div>
+            <div class="sj-company">
+                @company
+                @if (l.EmployerProfile.IsVerified)
+                {
+                    <span title="Verified employer" style="color:var(--sj-brand)">&#10004;</span>
+                }
+            </div>
+            <div class="sj-chips">
+                @if (featured) { <span class="sj-chip featured">Featured</span> }
+                @if (isNew) { <span class="sj-chip new">New</span> }
+                <span class="sj-chip">@(l.City != null ? l.City + ", " : "")@l.State</span>
+                <span class="sj-chip">@Nice(l.JobType)</span>
+                <span class="sj-chip">@Nice(l.WorkMode)</span>
+                @if (l.SalaryMin.HasValue)
+                {
+                    <span class="sj-chip salary">&#8358;@l.SalaryMin.Value.ToString("N0")@(l.SalaryMax.HasValue ? " - \u20A6" + l.SalaryMax.Value.ToString("N0") : "")</span>
+                }
+            </div>
+        </div>
+    </a>
+
+    @if ((i + 1) % 5 == 0)
+    {
+        <partial name="_AdSlot" model="@("list-inline")" />
+    }
+}
+
+@if (Model.TotalPages > 1)
+{
+    var qs = "q=" + Uri.EscapeDataString(Model.Q ?? "") + "&state=" + Uri.EscapeDataString(Model.State ?? "") + "&categoryId=" + Model.CategoryId;
+    <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Pages">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-secondary" href="/jobs?@qs&page=@(Model.Page - 1)">&larr; Previous</a>
+        }
+        else
+        {
+            <span></span>
+        }
+        <span class="text-muted small">Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-outline-secondary" href="/jobs?@qs&page=@(Model.Page + 1)">Next &rarr;</a>
+        }
+        else
+        {
+            <span></span>
+        }
+    </nav>
+}

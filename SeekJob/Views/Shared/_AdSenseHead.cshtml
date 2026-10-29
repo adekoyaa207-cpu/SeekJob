@@ -1,0 +1,9 @@
+﻿@inject IConfiguration Config
+@{
+    var pub = Config["Ads:PublisherId"];
+    var load = Config.GetValue<bool>("Ads:VerifySnippet") || Config.GetValue<bool>("Ads:Enabled");
+}
+@if (load && !string.IsNullOrWhiteSpace(pub))
+{
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=@pub" crossorigin="anonymous"></script>
+}

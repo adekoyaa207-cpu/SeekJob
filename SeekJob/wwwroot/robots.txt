@@ -1,0 +1,7 @@
+﻿User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /employer
+Disallow: /account
+Disallow: /job/*/report
+Sitemap: https://yourdomain.com/sitemap.xml

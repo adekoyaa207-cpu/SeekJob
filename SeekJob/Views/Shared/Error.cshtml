@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong"; ViewData["NoIndex"] = true;
+}
+
+<div class="text-center py-5">
+    <h1 class="h3">This is taking longer than usual</h1>
+    <p class="text-muted">Something went wrong while loading this page. This is usually temporary. Please try again in a few seconds.</p>
+    <button class="btn btn-primary" onclick="location.reload()">Try again</button>
+    <a class="btn btn-outline-secondary" href="/">Go home</a>
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="small text-muted mt-4">Reference: @Model.RequestId</p>
+    }
+</div>
