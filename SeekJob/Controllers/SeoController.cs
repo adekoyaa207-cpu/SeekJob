@@ -51,6 +51,7 @@ public class SeoController : Controller
         Add("/about", null, "monthly", "0.3");
         Add("/contact", null, "monthly", "0.3");
         Add("/home/privacy", null, "yearly", "0.2");
+        Add("/terms", null, "yearly", "0.2");
 
         foreach (var l in listings)
             Add("/job/" + l.Slug, l.PublishedAt ?? l.CreatedAt, "weekly", "0.7");

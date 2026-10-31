@@ -1,3 +1,56 @@
-﻿@{ ViewData["Title"] = "About SeekJob"; }
-<h1 class="h3">About SeekJob</h1>
-<p>SeekJob is a free job,opportunity and scholarship board for Nigeria. It is designed to connect job seekers with employers and provide a platform for sharing job opportunities and scholarships. All job listings are reviewed and verified before they go live, ensuring that job seekers have access to legitimate opportunities. Additionally, job seekers never pay to use the platform.</p>
+﻿@{
+    ViewData["Title"] = "About SeekJob";
+    ViewData["Description"] = "SeekJob is a free job, opportunity and scholarship board for Nigeria. Every listing is reviewed before it goes live.";
+    var contactEmail = "contact@seekjob.site";
+}
+
+<div style="max-width:760px;margin:0 auto;line-height:1.75" class="py-3">
+    <h1 class="h3 fw-bold">About SeekJob</h1>
+    <p class="lead">
+        SeekJob is a free job, opportunity and scholarship board for Nigeria. We connect job seekers with
+        employers and organisations, and we work to keep scams off the platform.
+    </p>
+
+    <h2 class="h5 mt-4">Why we built SeekJob</h2>
+    <p>
+        Many Nigerians looking for work meet fake vacancies, fees for "application" or "training", and
+        listings that are already expired. SeekJob exists to make job hunting simpler and safer: one place
+        to find real vacancies, internships, scholarships and other opportunities across all 36 states and the FCT.
+    </p>
+
+    <h2 class="h5 mt-4">How it works</h2>
+    <ul>
+        <li><strong>For job seekers:</strong> browse and search by state, category or keyword. You do not need an account, you do not upload a CV to us, and you never pay.</li>
+        <li><strong>For employers:</strong> create an employer account and post your vacancy. Listings are free to submit.</li>
+        <li><strong>Applying:</strong> you apply directly with the employer, on their website, by email or on WhatsApp. We do not handle applications.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">How we review listings</h2>
+    <p>
+        Every listing is checked by our team before it goes live. We look for signs of scams, such as requests for
+        payment, missing or fake contact details and misleading descriptions, and we reject or remove listings that
+        do not meet our standards. Listings expire automatically after 30 days, so you see current opportunities.
+    </p>
+    <p>
+        Nobody can review everything perfectly. If you see something suspicious, use the
+        "Report this listing" link on any job page, or email us. We investigate reports and take down listings that break our rules.
+    </p>
+
+    <div class="alert alert-warning">
+        <strong>Stay safe:</strong> a genuine employer will not ask you to pay for an application, interview,
+        training, uniform or "processing". SeekJob will never ask you for money.
+    </div>
+
+    <h2 class="h5 mt-4">How we make money</h2>
+    <p>
+        SeekJob is free for job seekers. We keep it running by showing advertisements, and we may offer optional
+        featured listings for employers in the future. Ads are always separate from job listings, and we do not
+        sell your personal data. See our <a href="/privacy">Privacy Policy</a> for details.
+    </p>
+
+    <h2 class="h5 mt-4">Contact us</h2>
+    <p>
+        Questions, corrections or scam reports: <a href="mailto:@contactEmail">@contactEmail</a>.
+        You can also visit our <a href="/contact">Contact page</a>.
+    </p>
+</div>

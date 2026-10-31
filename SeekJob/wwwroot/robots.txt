@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /employer
 Disallow: /account
 Disallow: /job/*/report
-Sitemap: https://yourdomain.com/sitemap.xml
+Sitemap:https://seekjob.site/sitemap.xml

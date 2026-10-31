@@ -1,3 +1,27 @@
-﻿@{ ViewData["Title"] = "Contact"; }
-<h1 class="h3">Contact us</h1>
-<p>Questions, corrections or reports of scam listings: <a href="mailto:youremail@yourdomain.com">youremail@yourdomain.com</a></p>
+﻿@{
+    ViewData["Title"] = "Contact Us";
+    ViewData["Description"] = "Contact SeekJob. Report a scam listing, ask a question or get help posting a job.";
+    var contactEmail = "contact@seekjob.site";
+}
+
+<div style="max-width:720px;margin:0 auto;line-height:1.75" class="py-3">
+    <h1 class="h3 fw-bold">Contact us</h1>
+    <p class="text-muted">We read every message and usually reply within 2 to 3 working days.</p>
+
+    <div class="sj-card p-3 mb-3">
+        <h2 class="h6 fw-bold mb-1">Email</h2>
+        <p class="mb-0"><a href="mailto:@contactEmail">@contactEmail</a></p>
+    </div>
+
+    <h2 class="h5 mt-4">What you can contact us about</h2>
+    <ul>
+        <li><strong>Report a scam or fake listing.</strong> Include the job link so we can check and remove it quickly. You can also use the "Report this listing" link on any job page.</li>
+        <li><strong>Employers.</strong> Help with posting a job, fixing a rejected listing, or removing an expired one.</li>
+        <li><strong>Corrections.</strong> If a listing has wrong details, tell us and we will review it.</li>
+        <li><strong>Privacy requests.</strong> To see, correct or delete your data, see our <a href="/privacy">Privacy Policy</a>.</li>
+    </ul>
+
+    <div class="alert alert-warning mt-4">
+        <strong>Stay safe:</strong> SeekJob will never ask you for money. A real employer does not charge for applications, interviews or training.
+    </div>
+</div>
