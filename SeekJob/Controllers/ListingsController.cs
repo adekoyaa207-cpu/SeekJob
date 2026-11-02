@@ -23,12 +23,28 @@ public class ListingsController : Controller
         public int Total { get; set; }
     }
 
-    
+    private int GetSeed()
+    {
+        if (Request.Cookies.TryGetValue("sj_seed", out var v) && int.TryParse(v, out var s) && s > 0)
+            return s;
+
+        s = Random.Shared.Next(1000, 9999);
+        Response.Cookies.Append("sj_seed", s.ToString(), new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps
+        });
+        return s;
+    }
+
     [HttpGet("jobs")]
     public async Task<IActionResult> Index(string? q, string? state, int? categoryId, int page = 1)
     {
         const int pageSize = 20;
         var now = DateTime.UtcNow;
+        var seed = GetSeed();
 
         var query = _db.Listings.AsNoTracking()
             .Include(l => l.EmployerProfile)
@@ -47,6 +63,7 @@ public class ListingsController : Controller
 
         var items = await query
             .OrderByDescending(l => l.Tier != ListingTier.Free && l.TierExpiresAt != null && l.TierExpiresAt > now)
+            .ThenBy(l => (l.Id * seed) % 10007)
             .ThenByDescending(l => l.PublishedAt)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .ToListAsync();
@@ -78,8 +95,9 @@ public class ListingsController : Controller
         await _db.SaveChangesAsync();
         return View(listing);
     }
+
     private static readonly string[] ReportReasons =
-{
+    {
         "Scam or asks for money",
         "Job is expired or already filled",
         "Misleading or false details",
@@ -109,13 +127,6 @@ public class ListingsController : Controller
 
         if (listing == null) return NotFound();
 
-        var cookieName = "rep_" + listing.Id;
-        if (Request.Cookies.ContainsKey(cookieName))
-        {
-            TempData["Reported"] = "You have already reported this listing. Our team will review it.";
-            return Redirect("/job/" + slug);
-        }
-
         if (!ReportReasons.Contains(reason))
         {
             TempData["ReportError"] = "Please choose a reason.";
@@ -133,13 +144,6 @@ public class ListingsController : Controller
         });
         listing.ReportCount++;
         await _db.SaveChangesAsync();
-        Response.Cookies.Append(cookieName, "1", new CookieOptions
-        {
-            Expires = DateTimeOffset.UtcNow.AddDays(30),
-            HttpOnly = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = Request.IsHttps
-        });
 
         TempData["Reported"] = "Thank you. Your report was sent to our team and we will review this listing.";
         return Redirect("/job/" + slug);

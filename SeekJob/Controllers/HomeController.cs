@@ -6,6 +6,22 @@ namespace SeekJob.Controllers
 {
     public class HomeController : Controller
     {
+
+        private int GetSeed()
+        {
+            if (Request.Cookies.TryGetValue("sj_seed", out var v) && int.TryParse(v, out var s) && s > 0)
+                return s;
+
+            s = Random.Shared.Next(1000, 9999);
+            Response.Cookies.Append("sj_seed", s.ToString(), new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = Request.IsHttps
+            });
+            return s;
+        }
         public IActionResult Index()
         {
             return View();
