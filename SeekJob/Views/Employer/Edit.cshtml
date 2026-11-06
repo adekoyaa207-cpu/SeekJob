@@ -1,0 +1,122 @@
+﻿@using SeekJob.Models
+@model SeekJob.ViewModels.PostListingVm
+@functions {
+    static string Nice(object v) =>
+        System.Text.RegularExpressions.Regex.Replace(v.ToString() ?? "", "(?<!^)([A-Z])", " $1");
+
+    static List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> Opts<T>() where T : struct, Enum =>
+        Enum.GetValues<T>().Select(v => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(Nice(v), v.ToString())).ToList();
+}
+@{
+    ViewData["Title"] = "Edit listing";
+    var oppTypes = Opts<OpportunityType>();
+    var jobTypes = Opts<JobType>();
+    var workModes = Opts<WorkMode>();
+    var levels = Opts<ExperienceLevel>();
+    var states = NigeriaStates.All
+        .Select(s => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(s, s)).ToList();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-1">Edit listing</h1>
+        <p class="text-muted small mb-3">This listing is still waiting for review. After you save, it stays in the review queue.</p>
+
+        <form asp-controller="Employer" asp-action="Edit" asp-route-id="@ViewData["ListingId"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                        <option value="">Select a category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="OpportunityType" class="form-label"></label>
+                    <select asp-for="OpportunityType" asp-items="oppTypes" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="JobType" class="form-label"></label>
+                    <select asp-for="JobType" asp-items="jobTypes" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WorkMode" class="form-label"></label>
+                    <select asp-for="WorkMode" asp-items="workModes" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ExperienceLevel" class="form-label"></label>
+                    <select asp-for="ExperienceLevel" asp-items="levels" class="form-select"></select>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="State" class="form-label"></label>
+                    <select asp-for="State" asp-items="states" class="form-select">
+                        <option value="">Select a state</option>
+                    </select>
+                    <span asp-validation-for="State" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="City" class="form-label"></label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SalaryMin" class="form-label"></label>
+                    <input asp-for="SalaryMin" class="form-control" />
+                    <span asp-validation-for="SalaryMin" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SalaryMax" class="form-label"></label>
+                    <input asp-for="SalaryMax" class="form-control" />
+                    <span asp-validation-for="SalaryMax" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" rows="8" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Requirements" class="form-label"></label>
+                <textarea asp-for="Requirements" rows="5" class="form-control"></textarea>
+                <span asp-validation-for="Requirements" class="text-danger"></span>
+            </div>
+
+            <h2 class="h6 mt-4">How to apply (at least one)</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-12">
+                    <label asp-for="ApplyUrl" class="form-label"></label>
+                    <input asp-for="ApplyUrl" class="form-control" placeholder="https://" />
+                    <span asp-validation-for="ApplyUrl" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ApplyEmail" class="form-label"></label>
+                    <input asp-for="ApplyEmail" class="form-control" />
+                    <span asp-validation-for="ApplyEmail" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ApplyWhatsApp" class="form-label"></label>
+                    <input asp-for="ApplyWhatsApp" class="form-control" />
+                    <span asp-validation-for="ApplyWhatsApp" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save changes</button>
+                <a class="btn btn-outline-secondary" href="/employer/dashboard">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

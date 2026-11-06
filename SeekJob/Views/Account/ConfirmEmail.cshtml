@@ -1,0 +1,21 @@
+﻿@model bool
+@{
+    ViewData["Title"] = "Email verification";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center py-4">
+        @if (Model)
+        {
+            <h1 class="h3 mb-3">Email verified</h1>
+            <p>Your employer account is active. You can log in now.</p>
+            <a href="/account/login" class="btn btn-primary">Log in</a>
+        }
+        else
+        {
+            <h1 class="h3 mb-3">Link invalid or expired</h1>
+            <p>Log in with your email and password to request a new verification link.</p>
+            <a href="/account/login" class="btn btn-primary">Go to login</a>
+        }
+    </div>
+</div>

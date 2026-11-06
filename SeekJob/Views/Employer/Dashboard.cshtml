@@ -1,11 +1,37 @@
-﻿@model List<SeekJob.Models.Listing>
+﻿@using SeekJob.Models
+@model List<SeekJob.Models.Listing>
+@functions {
+    static string StatusLabel(ListingStatus s) => s switch
+    {
+        ListingStatus.Published => "Live",
+        ListingStatus.PendingReview => "Pending review",
+        ListingStatus.Rejected => "Rejected",
+        _ => s.ToString()
+    };
+
+    static string StatusClass(ListingStatus s) => s switch
+    {
+        ListingStatus.Published => "bg-success",
+        ListingStatus.PendingReview => "bg-warning text-dark",
+        ListingStatus.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
 @{
     ViewData["Title"] = "My listings";
+    var live = Model.Count(l => l.Status == ListingStatus.Published);
+    var pending = Model.Count(l => l.Status == ListingStatus.PendingReview);
+    var rejected = Model.Count(l => l.Status == ListingStatus.Rejected);
+    var views = Model.Sum(l => l.ViewCount);
 }
 
-@if (TempData["Success"] is string msg)
+@if (TempData["Success"] is string ok)
 {
-    <div class="alert alert-success">@msg</div>
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -15,46 +41,159 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">You haven't posted anything yet.</p>
+    <div class="sj-card p-4 text-center">
+        <h2 class="h5">You haven't posted anything yet</h2>
+        <p class="text-muted mb-3">Post your first job. It goes live once it's reviewed.</p>
+        <a class="btn btn-primary" href="/employer/post">Post a job</a>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr><th>Title</th><th>Status</th><th>Submitted</th><th>Views</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var l in Model)
-                {
-                    var cls = l.Status switch
-                    {
-                        SeekJob.Models.ListingStatus.Published => "bg-success",
-                        SeekJob.Models.ListingStatus.PendingReview => "bg-warning text-dark",
-                        SeekJob.Models.ListingStatus.Rejected => "bg-danger",
-                        _ => "bg-secondary"
-                    };
-                    <tr>
-                        <td>
-                            @if (l.Status == SeekJob.Models.ListingStatus.Published)
-                            {
-                                <a href="/job/@l.Slug">@l.Title</a>
-                            }
-                            else
-                            {
-                                @l.Title
-                            }
-                            @if (l.Status == SeekJob.Models.ListingStatus.Rejected && !string.IsNullOrWhiteSpace(l.RejectionReason))
-                            {
-                                <div class="small text-danger">Reason: @l.RejectionReason</div>
-                            }
-                        </td>
-                        <td><span class="badge @cls">@l.Status</span></td>
-                        <td>@l.CreatedAt.LocalTime("datetime")</td>
-                        <td>@l.ViewCount</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="row g-2 mb-2">
+        <div class="col-6 col-md-3">
+            <button type="button" class="sj-card sj-stat is-active" data-filter="all">
+                <span class="n">@Model.Count</span><span class="l">All listings</span>
+            </button>
+        </div>
+        <div class="col-6 col-md-3">
+            <button type="button" class="sj-card sj-stat" data-filter="Published">
+                <span class="n">@live</span><span class="l">Live</span>
+            </button>
+        </div>
+        <div class="col-6 col-md-3">
+            <button type="button" class="sj-card sj-stat" data-filter="PendingReview">
+                <span class="n">@pending</span><span class="l">Pending review</span>
+            </button>
+        </div>
+        <div class="col-6 col-md-3">
+            <button type="button" class="sj-card sj-stat" data-filter="Rejected">
+                <span class="n">@rejected</span><span class="l">Rejected</span>
+            </button>
+        </div>
     </div>
+    <div class="small text-muted mb-3">@views.ToString("N0") total @(views == 1 ? "view" : "views") across your listings</div>
+
+    <div id="sjMyList">
+        @foreach (var l in Model)
+        {
+            var published = l.Status == ListingStatus.Published;
+            var pendingRow = l.Status == ListingStatus.PendingReview;
+            var canDelete = published || pendingRow || l.Status == ListingStatus.Rejected;
+            var place = string.IsNullOrWhiteSpace(l.City) ? l.State : l.City + ", " + l.State;
+            var daysLeft = published && l.ExpiresAt.HasValue && l.ExpiresAt.Value > DateTime.UtcNow
+                ? (int)Math.Ceiling((l.ExpiresAt.Value - DateTime.UtcNow).TotalDays)
+                : (int?)null;
+
+            <div class="sj-card sj-mylist" data-status="@l.Status">
+                <div class="sj-mylist-main">
+                    <div class="sj-mylist-title">
+                        @if (published)
+                        {
+                            <a href="/job/@l.Slug">@l.Title</a>
+                        }
+                        else
+                        {
+                            <span>@l.Title</span>
+                        }
+                        <span class="badge @StatusClass(l.Status)">@StatusLabel(l.Status)</span>
+                    </div>
+                    <div class="sj-mylist-meta">
+                        <span>@place</span>
+                        <span>Submitted @l.CreatedAt.LocalTime("datetime")</span>
+                        <span>@l.ViewCount @(l.ViewCount == 1 ? "view" : "views")</span>
+                        @if (daysLeft.HasValue)
+                        {
+                            <span>Expires in @daysLeft @(daysLeft == 1 ? "day" : "days")</span>
+                        }
+                    </div>
+
+                    @if (l.Status == ListingStatus.Rejected && !string.IsNullOrWhiteSpace(l.RejectionReason))
+                    {
+                        <div class="small text-danger mt-1">Reason: @l.RejectionReason</div>
+                    }
+                    @if (pendingRow)
+                    {
+                        <div class="small text-muted mt-1">Waiting for review. You can still edit it.</div>
+                    }
+                    @if (published)
+                    {
+                        <div class="small text-muted mt-1">Live listings can't be edited. To change one, delete it and post it again.</div>
+                    }
+                </div>
+
+                <div class="sj-mylist-actions">
+                    @if (published)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" href="/job/@l.Slug">View</a>
+                    }
+                    @if (pendingRow)
+                    {
+                        <a class="btn btn-outline-primary btn-sm" href="/employer/edit/@l.Id">Edit</a>
+                    }
+                    @if (canDelete)
+                    {
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                data-delete data-id="@l.Id" data-title="@l.Title" data-status="@l.Status">
+                            Delete
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+        <div id="sjNoMatch" class="sj-card p-4 text-center text-muted" hidden>No listings in this group.</div>
+    </div>
+
+    <div class="modal fade" id="delModal" tabindex="-1" aria-labelledby="delModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="delForm" method="post" asp-antiforgery="true" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="delModalLabel">Delete this listing?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2"><strong id="delTitle"></strong></p>
+                    <p class="mb-0 text-muted small">This can't be undone.</p>
+                    <p id="delLive" class="mb-0 mt-2 small text-danger" hidden>It will disappear from the site immediately.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var cards = document.querySelectorAll('.sj-stat');
+            var rows = document.querySelectorAll('.sj-mylist');
+            var none = document.getElementById('sjNoMatch');
+
+            cards.forEach(function (c) {
+                c.addEventListener('click', function () {
+                    var f = c.dataset.filter, shown = 0;
+                    cards.forEach(function (x) { x.classList.toggle('is-active', x === c); });
+                    rows.forEach(function (r) {
+                        var show = f === 'all' || r.dataset.status === f;
+                        r.hidden = !show;
+                        if (show) shown++;
+                    });
+                    if (none) none.hidden = shown !== 0;
+                });
+            });
+
+            var modalEl = document.getElementById('delModal');
+            if (!modalEl) return;
+            document.querySelectorAll('[data-delete]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('delTitle').textContent = btn.dataset.title;
+                    document.getElementById('delForm').action = '/employer/delete/' + btn.dataset.id;
+                    document.getElementById('delLive').hidden = btn.dataset.status !== 'Published';
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                });
+            });
+        })();
+    </script>
 }

@@ -1,19 +1,36 @@
 ﻿@using SeekJob.ViewModels
+@using SeekJob.Models
 @model SeekJob.Controllers.ListingsController.IndexVm
 @functions {
-    static string Ago(DateTime? d)
+    static string U(SeekJob.Controllers.ListingsController.IndexVm m, Action<Dictionary<string, string?>>? edit = null)
     {
-        if (!d.HasValue) return "";
-        var s = DateTime.UtcNow - d.Value;
-        if (s.TotalHours < 1) return "Just now";
-        if (s.TotalHours < 24) return ((int)s.TotalHours) + "h ago";
-        if (s.TotalDays < 2) return "Yesterday";
-        if (s.TotalDays < 30) return ((int)s.TotalDays) + " days ago";
-        return d.Value.ToString("dd MMM yyyy");
+        var d = new Dictionary<string, string?>
+        {
+            ["q"] = m.Q,
+            ["state"] = m.State,
+            ["categoryId"] = m.CategoryId?.ToString(),
+            ["jobType"] = m.JobType?.ToString(),
+            ["workMode"] = m.WorkMode?.ToString(),
+            ["experience"] = m.Experience?.ToString(),
+            ["minSalary"] = m.MinSalary?.ToString("0"),
+            ["sort"] = m.Sort == "recommended" ? null : m.Sort,
+            ["page"] = null
+        };
+        edit?.Invoke(d);
+        var parts = d.Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
+                     .Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value!))
+                     .ToList();
+        return "/jobs" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
     }
 
     static string Nice(object value) =>
         System.Text.RegularExpressions.Regex.Replace(value.ToString() ?? "", "(?<!^)([A-Z])", " $1");
+
+    static readonly (int Value, string Label)[] SalaryOptions =
+    {
+        (50000, "₦50,000+"), (100000, "₦100,000+"), (200000, "₦200,000+"),
+        (300000, "₦300,000+"), (500000, "₦500,000+"), (1000000, "₦1,000,000+")
+    };
 }
 @{
     var heading = !string.IsNullOrWhiteSpace(Model.State) ? "Jobs in " + Model.State : "Latest Jobs in Nigeria";
@@ -39,14 +56,24 @@
         Searchable = false,
         Options = Model.Categories.Select(c => new PickerOption(c.Id.ToString(), c.Name)).ToList()
     };
+
+    var hasQ = !string.IsNullOrWhiteSpace(Model.Q);
+    var hasState = !string.IsNullOrWhiteSpace(Model.State);
+    var hasCat = Model.CategoryId.HasValue;
+    var anyFilter = hasQ || hasState || hasCat || Model.JobType.HasValue || Model.WorkMode.HasValue
+                    || Model.Experience.HasValue || Model.MinSalary.HasValue;
+    var catName = hasCat ? Model.Categories.FirstOrDefault(c => c.Id == Model.CategoryId)?.Name : null;
+    var minSalaryLabel = Model.MinSalary.HasValue ? "₦" + Model.MinSalary.Value.ToString("N0") + "+" : null;
 }
 
-<div class="mb-3">
-    <h1 class="h3 fw-bold mb-0">@heading</h1>
-    <div class="text-muted small">@Model.Total @(Model.Total == 1 ? "result" : "results")</div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-0">@heading</h1>
+        <div class="text-muted small">@Model.Total.ToString("N0") @(Model.Total == 1 ? "result" : "results")@(Model.TotalPages > 1 ? " · Page " + Model.Page + " of " + Model.TotalPages : "")</div>
+    </div>
 </div>
 
-<form method="get" action="/jobs" class="sj-card p-2 p-md-3 mb-4" data-no-lock>
+<form method="get" action="/jobs" class="sj-card p-2 p-md-3 mb-3" data-no-lock>
     <div class="row g-2">
         <div class="col-12 col-md-4">
             <input name="q" value="@Model.Q" class="form-control" placeholder="Job title or keyword" aria-label="Keyword" />
@@ -61,7 +88,88 @@
             <button class="btn btn-primary">Search</button>
         </div>
     </div>
+
+    <div class="row g-2 mt-1">
+        <div class="col-6 col-md-3 col-lg">
+            <select name="jobType" class="form-select" aria-label="Job type" onchange="this.form.submit()">
+                <option value="">Any job type</option>
+                @foreach (var v in Enum.GetValues<JobType>())
+                {
+                    <option value="@v" selected="@(Model.JobType == v)">@Nice(v)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+            <select name="workMode" class="form-select" aria-label="Work mode" onchange="this.form.submit()">
+                <option value="">Any work mode</option>
+                @foreach (var v in Enum.GetValues<WorkMode>())
+                {
+                    <option value="@v" selected="@(Model.WorkMode == v)">@Nice(v)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+            <select name="experience" class="form-select" aria-label="Experience level" onchange="this.form.submit()">
+                <option value="">Any experience</option>
+                @foreach (var v in Enum.GetValues<ExperienceLevel>())
+                {
+                    <option value="@v" selected="@(Model.Experience == v)">@Nice(v)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+            <select name="minSalary" class="form-select" aria-label="Minimum salary" onchange="this.form.submit()">
+                <option value="">Any salary</option>
+                @foreach (var o in SalaryOptions)
+                {
+                    <option value="@o.Value" selected="@(Model.MinSalary == o.Value)">@o.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-lg">
+            <select name="sort" class="form-select" aria-label="Sort by" onchange="this.form.submit()">
+                <option value="recommended" selected="@(Model.Sort == "recommended")">Sort: Recommended</option>
+                <option value="newest" selected="@(Model.Sort == "newest")">Sort: Newest</option>
+                <option value="salary" selected="@(Model.Sort == "salary")">Sort: Highest salary</option>
+            </select>
+        </div>
+    </div>
 </form>
+
+@if (anyFilter)
+{
+    <div class="sj-active-filters mb-3">
+        @if (hasQ)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["q"] = null)" title="Remove filter">&ldquo;@Model.Q&rdquo; <span aria-hidden="true">&times;</span></a>
+        }
+        @if (hasState)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["state"] = null)" title="Remove filter">@Model.State <span aria-hidden="true">&times;</span></a>
+        }
+        @if (hasCat && catName != null)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["categoryId"] = null)" title="Remove filter">@catName <span aria-hidden="true">&times;</span></a>
+        }
+        @if (Model.JobType.HasValue)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["jobType"] = null)" title="Remove filter">@Nice(Model.JobType.Value) <span aria-hidden="true">&times;</span></a>
+        }
+        @if (Model.WorkMode.HasValue)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["workMode"] = null)" title="Remove filter">@Nice(Model.WorkMode.Value) <span aria-hidden="true">&times;</span></a>
+        }
+        @if (Model.Experience.HasValue)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["experience"] = null)" title="Remove filter">@Nice(Model.Experience.Value) <span aria-hidden="true">&times;</span></a>
+        }
+        @if (minSalaryLabel != null)
+        {
+            <a class="sj-filter-chip" href="@U(Model, d => d["minSalary"] = null)" title="Remove filter">@minSalaryLabel <span aria-hidden="true">&times;</span></a>
+        }
+        <a class="sj-filter-clear" href="@(Model.Sort == "recommended" ? "/jobs" : "/jobs?sort=" + Model.Sort)">Clear all</a>
+    </div>
+}
 
 @if (!Model.Items.Any())
 {
@@ -74,39 +182,7 @@
 
 @for (int i = 0; i < Model.Items.Count; i++)
 {
-    var l = Model.Items[i];
-    var featured = l.Tier != SeekJob.Models.ListingTier.Free && l.TierExpiresAt > DateTime.UtcNow;
-    var isNew = l.PublishedAt.HasValue && l.PublishedAt.Value > DateTime.UtcNow.AddDays(-3);
-    var company = l.EmployerProfile.CompanyName ?? "";
-    var initial = string.IsNullOrWhiteSpace(company) ? "?" : company.Trim().Substring(0, 1).ToUpperInvariant();
-
-    <a href="/job/@l.Slug" class="sj-card sj-job @(featured ? "is-featured" : "")">
-        <div class="sj-avatar">@initial</div>
-        <div class="flex-grow-1 min-w-0">
-            <div class="sj-job-head">
-                <h2 class="sj-job-title">@l.Title</h2>
-                <span class="sj-posted">@Ago(l.PublishedAt)</span>
-            </div>
-            <div class="sj-company">
-                @company
-                @if (l.EmployerProfile.IsVerified)
-                {
-                    <span title="Verified employer" style="color:var(--sj-brand)">&#10004;</span>
-                }
-            </div>
-            <div class="sj-chips">
-                @if (featured) { <span class="sj-chip featured">Featured</span> }
-                @if (isNew) { <span class="sj-chip new">New</span> }
-                <span class="sj-chip">@(l.City != null ? l.City + ", " : "")@l.State</span>
-                <span class="sj-chip">@Nice(l.JobType)</span>
-                <span class="sj-chip">@Nice(l.WorkMode)</span>
-                @if (l.SalaryMin.HasValue)
-                {
-                    <span class="sj-chip salary">&#8358;@l.SalaryMin.Value.ToString("N0")@(l.SalaryMax.HasValue ? " - \u20A6" + l.SalaryMax.Value.ToString("N0") : "")</span>
-                }
-            </div>
-        </div>
-    </a>
+    <partial name="_JobCard" model="Model.Items[i]" />
 
     @if ((i + 1) % 5 == 0)
     {
@@ -116,24 +192,37 @@
 
 @if (Model.TotalPages > 1)
 {
-    var qs = "q=" + Uri.EscapeDataString(Model.Q ?? "") + "&state=" + Uri.EscapeDataString(Model.State ?? "") + "&categoryId=" + Model.CategoryId;
-    <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Pages">
+    var pages = new SortedSet<int> { 1, Model.TotalPages };
+    for (var p = Model.Page - 1; p <= Model.Page + 1; p++)
+    {
+        if (p >= 1 && p <= Model.TotalPages) pages.Add(p);
+    }
+    var last = 0;
+
+    <nav class="sj-pager" aria-label="Pages">
         @if (Model.Page > 1)
         {
-            <a class="btn btn-outline-secondary" href="/jobs?@qs&page=@(Model.Page - 1)">&larr; Previous</a>
+            <a href="@U(Model, d => d["page"] = (Model.Page - 1).ToString())" rel="prev">&larr; Previous</a>
         }
-        else
+        @foreach (var p in pages)
         {
-            <span></span>
+            if (p - last > 1)
+            {
+                <span class="gap">&hellip;</span>
+            }
+            if (p == Model.Page)
+            {
+                <span class="current" aria-current="page">@p</span>
+            }
+            else
+            {
+                <a href="@U(Model, d => d["page"] = p.ToString())">@p</a>
+            }
+            last = p;
         }
-        <span class="text-muted small">Page @Model.Page of @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a class="btn btn-outline-secondary" href="/jobs?@qs&page=@(Model.Page + 1)">Next &rarr;</a>
-        }
-        else
-        {
-            <span></span>
+            <a href="@U(Model, d => d["page"] = (Model.Page + 1).ToString())" rel="next">Next &rarr;</a>
         }
     </nav>
 }

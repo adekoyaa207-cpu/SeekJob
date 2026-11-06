@@ -19,7 +19,13 @@
     ViewData["NoIndex"] = expired;
 }
    <article class="sj-panel">
-<a href="/jobs" class="small">&larr; All jobs</a>
+    <div class="d-flex justify-content-between align-items-center">
+        <a href="/jobs" class="small">&larr; All jobs</a>
+        <button type="button" class="sj-save sj-save-text" data-id="@Model.Id" aria-pressed="false" aria-label="Save job" title="Save job">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke-linejoin="round" /></svg>
+            <span class="sj-save-label">Save job</span>
+        </button>
+    </div>
 <h1 class="h3 mt-2">@Model.Title</h1>
 <div class="text-muted mb-3">
     @Model.EmployerProfile.CompanyName &bull; @(Model.City != null ? Model.City + ", " : "")@Model.State

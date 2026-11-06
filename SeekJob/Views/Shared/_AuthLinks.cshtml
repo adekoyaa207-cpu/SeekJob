@@ -1,6 +1,8 @@
 ﻿<ul class="navbar-nav ms-auto align-items-md-center">
     <li class="nav-item"><a class="nav-link" href="/jobs">Jobs</a></li>
 
+    <partial name="_SavedNavLink" />
+
     @if (User.Identity?.IsAuthenticated == true)
     {
         @if (User.IsInRole("Admin"))

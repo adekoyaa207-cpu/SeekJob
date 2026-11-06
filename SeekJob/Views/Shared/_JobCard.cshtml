@@ -1,0 +1,83 @@
+﻿@model SeekJob.Models.Listing
+@functions {
+    static string Ago(DateTime? d)
+    {
+        if (!d.HasValue) return "";
+        var s = DateTime.UtcNow - d.Value;
+        if (s.TotalHours < 1) return "Just now";
+        if (s.TotalHours < 24) return ((int)s.TotalHours) + "h ago";
+        if (s.TotalDays < 2) return "Yesterday";
+        if (s.TotalDays < 30) return ((int)s.TotalDays) + " days ago";
+        return d.Value.ToString("dd MMM yyyy");
+    }
+
+    static string Nice(object value) =>
+        System.Text.RegularExpressions.Regex.Replace(value.ToString() ?? "", "(?<!^)([A-Z])", " $1");
+
+    static string Pretty(string? s) =>
+        string.IsNullOrWhiteSpace(s) ? "" : System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(s.Trim().ToLowerInvariant());
+
+    static string Naira(decimal v) => "\u20A6" + v.ToString("N0");
+}
+@{
+    var l = Model;
+    var featured = l.Tier != SeekJob.Models.ListingTier.Free && l.TierExpiresAt > DateTime.UtcNow;
+    var isNew = l.PublishedAt.HasValue && l.PublishedAt.Value > DateTime.UtcNow.AddDays(-3);
+    var company = l.EmployerProfile?.CompanyName ?? "";
+    var initial = string.IsNullOrWhiteSpace(company) ? "?" : company.Trim().Substring(0, 1).ToUpperInvariant();
+    var place = string.IsNullOrWhiteSpace(l.City) ? l.State : Pretty(l.City) + ", " + l.State;
+
+    string? salary = null;
+    if (l.SalaryMin.HasValue)
+    {
+        salary = l.SalaryMax.HasValue && l.SalaryMax != l.SalaryMin
+            ? Naira(l.SalaryMin.Value) + " - " + Naira(l.SalaryMax.Value)
+            : Naira(l.SalaryMin.Value);
+    }
+    else if (l.SalaryMax.HasValue)
+    {
+        salary = "Up to " + Naira(l.SalaryMax.Value);
+    }
+}
+
+<div class="sj-card sj-job @(featured ? "is-featured" : "")" data-job-id="@l.Id">
+    <a href="/job/@l.Slug" class="sj-job-link">
+        <div class="sj-avatar">@initial</div>
+        <div class="flex-grow-1 min-w-0">
+            <div class="sj-job-head">
+                <h2 class="sj-job-title">@l.Title</h2>
+            </div>
+            <div class="sj-company">
+                @company
+                @if (l.EmployerProfile?.IsVerified == true)
+                {
+                    <span title="Verified employer" style="color:var(--sj-brand)">&#10004;</span>
+                }
+            </div>
+            <div class="sj-chips">
+                @if (featured)
+                {
+                    <span class="sj-chip featured">Featured</span>
+                }
+                @if (isNew)
+                {
+                    <span class="sj-chip new">New</span>
+                }
+                <span class="sj-chip">@place</span>
+                <span class="sj-chip">@Nice(l.JobType)</span>
+                <span class="sj-chip">@Nice(l.WorkMode)</span>
+                @if (salary != null)
+                {
+                    <span class="sj-chip salary">@salary</span>
+                }
+            </div>
+        </div>
+    </a>
+
+    <div class="sj-job-side">
+        <span class="sj-posted">@Ago(l.PublishedAt)</span>
+        <button type="button" class="sj-save" data-id="@l.Id" aria-pressed="false" aria-label="Save job" title="Save job">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke-linejoin="round" /></svg>
+        </button>
+    </div>
+</div>

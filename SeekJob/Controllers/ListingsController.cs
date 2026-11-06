@@ -18,6 +18,11 @@ public class ListingsController : Controller
         public string? Q { get; set; }
         public string? State { get; set; }
         public int? CategoryId { get; set; }
+        public JobType? JobType { get; set; }
+        public WorkMode? WorkMode { get; set; }
+        public ExperienceLevel? Experience { get; set; }
+        public decimal? MinSalary { get; set; }
+        public string Sort { get; set; } = "recommended";
         public int Page { get; set; }
         public int TotalPages { get; set; }
         public int Total { get; set; }
@@ -40,31 +45,66 @@ public class ListingsController : Controller
     }
 
     [HttpGet("jobs")]
-    public async Task<IActionResult> Index(string? q, string? state, int? categoryId, int page = 1)
+    public async Task<IActionResult> Index(
+        string? q, string? state, int? categoryId,
+        JobType? jobType, WorkMode? workMode, ExperienceLevel? experience,
+        decimal? minSalary, string? sort, int page = 1)
     {
         const int pageSize = 20;
         var now = DateTime.UtcNow;
         var seed = GetSeed();
+
+        q = string.IsNullOrWhiteSpace(q) ? null : q.Trim();
+        if (minSalary.HasValue && minSalary.Value <= 0) minSalary = null;
+        sort = sort is "newest" or "salary" ? sort : "recommended";
 
         var query = _db.Listings.AsNoTracking()
             .Include(l => l.EmployerProfile)
             .Include(l => l.Category)
             .Where(l => l.Status == ListingStatus.Published && (l.ExpiresAt == null || l.ExpiresAt > now));
 
-        if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(l => l.Title.Contains(q) || l.Description.Contains(q));
+        if (q != null)
+        {
+            // ILike = case-insensitive on PostgreSQL ("driver" now matches "Driver").
+            var pattern = "%" + q.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            query = query.Where(l => EF.Functions.ILike(l.Title, pattern) || EF.Functions.ILike(l.Description, pattern));
+        }
         if (!string.IsNullOrWhiteSpace(state))
             query = query.Where(l => l.State == state);
         if (categoryId.HasValue)
             query = query.Where(l => l.CategoryId == categoryId);
+        if (jobType.HasValue)
+            query = query.Where(l => l.JobType == jobType.Value);
+        if (workMode.HasValue)
+            query = query.Where(l => l.WorkMode == workMode.Value);
+        if (experience.HasValue)
+            query = query.Where(l => l.ExperienceLevel == experience.Value);
+        if (minSalary.HasValue)
+            query = query.Where(l => (l.SalaryMax ?? l.SalaryMin) >= minSalary.Value);
 
         var total = await query.CountAsync();
-        page = Math.Max(1, page);
+        var totalPages = (int)Math.Ceiling(total / (double)pageSize);
+        page = Math.Clamp(page, 1, Math.Max(1, totalPages));
 
-        var items = await query
-            .OrderByDescending(l => l.Tier != ListingTier.Free && l.TierExpiresAt != null && l.TierExpiresAt > now)
-            .ThenBy(l => (l.Id * seed) % 10007)
-            .ThenByDescending(l => l.PublishedAt)
+        IOrderedQueryable<Listing> ordered = sort switch
+        {
+            "newest" => query
+                .OrderByDescending(l => l.Tier != ListingTier.Free && l.TierExpiresAt != null && l.TierExpiresAt > now)
+                .ThenByDescending(l => l.PublishedAt),
+
+            // Listings with no salary go last (PostgreSQL would otherwise put NULLs first on DESC).
+            "salary" => query
+                .OrderByDescending(l => (l.SalaryMax ?? l.SalaryMin) != null)
+                .ThenByDescending(l => l.SalaryMax ?? l.SalaryMin)
+                .ThenByDescending(l => l.PublishedAt),
+
+            _ => query
+                .OrderByDescending(l => l.Tier != ListingTier.Free && l.TierExpiresAt != null && l.TierExpiresAt > now)
+                .ThenBy(l => (l.Id * seed) % 10007)
+                .ThenByDescending(l => l.PublishedAt)
+        };
+
+        var items = await ordered
             .Skip((page - 1) * pageSize).Take(pageSize)
             .ToListAsync();
 
@@ -75,9 +115,14 @@ public class ListingsController : Controller
             Q = q,
             State = state,
             CategoryId = categoryId,
+            JobType = jobType,
+            WorkMode = workMode,
+            Experience = experience,
+            MinSalary = minSalary,
+            Sort = sort,
             Page = page,
             Total = total,
-            TotalPages = (int)Math.Ceiling(total / (double)pageSize)
+            TotalPages = totalPages
         });
     }
 

@@ -1,0 +1,309 @@
+﻿/* ---------- Job card + save button ---------- */
+.sj-job {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .sj-job:hover {
+        border-color: var(--sj-brand, #38bdf8);
+    }
+
+.sj-job-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+    .sj-job-link:hover {
+        color: inherit;
+    }
+
+.sj-save {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, .3);
+    background: transparent;
+    color: inherit;
+    opacity: .8;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, opacity .15s, transform .1s;
+}
+
+    .sj-save:hover {
+        opacity: 1;
+        border-color: var(--sj-brand, #38bdf8);
+    }
+
+    .sj-save:active {
+        transform: scale(.92);
+    }
+
+    .sj-save svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+
+    .sj-save[aria-pressed="true"] {
+        opacity: 1;
+        color: var(--sj-brand, #38bdf8);
+        border-color: var(--sj-brand, #38bdf8);
+        background: rgba(56, 189, 248, .14);
+    }
+
+        .sj-save[aria-pressed="true"] svg {
+            fill: currentColor;
+        }
+
+/* ---------- Saved link in the nav ---------- */
+.sj-saved-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .sj-saved-link svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+
+.sj-saved-count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--sj-brand, #38bdf8);
+    color: #00122e;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+#sjSavedNav.pulse .sj-saved-link {
+    animation: sjPulse .6s ease;
+}
+
+@keyframes sjPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(1.12);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ---------- Active filter chips ---------- */
+.sj-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sj-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: .85rem;
+    border: 1px solid rgba(148, 163, 184, .3);
+    color: inherit;
+    text-decoration: none;
+}
+
+    .sj-filter-chip:hover {
+        border-color: var(--sj-brand, #38bdf8);
+        color: inherit;
+    }
+
+.sj-filter-clear {
+    font-size: .85rem;
+    color: var(--sj-brand, #38bdf8);
+    text-decoration: none;
+}
+
+    .sj-filter-clear:hover {
+        text-decoration: underline;
+    }
+
+/* ---------- Pagination ---------- */
+.sj-pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1.5rem;
+}
+
+    .sj-pager a, .sj-pager .current, .sj-pager .gap {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: .9rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .sj-pager a {
+        border: 1px solid rgba(148, 163, 184, .3);
+    }
+
+        .sj-pager a:hover {
+            border-color: var(--sj-brand, #38bdf8);
+            color: inherit;
+        }
+
+    .sj-pager .current {
+        background: var(--sj-brand, #38bdf8);
+        color: #00122e;
+        font-weight: 700;
+    }
+
+    .sj-pager .gap {
+        opacity: .6;
+    }
+
+/* ---------- Employer dashboard ---------- */
+.sj-stat {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+
+    .sj-stat .n {
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .sj-stat .l {
+        font-size: .8rem;
+        opacity: .7;
+    }
+
+    .sj-stat:hover {
+        border-color: var(--sj-brand, #38bdf8);
+    }
+
+    .sj-stat.is-active {
+        border-color: var(--sj-brand, #38bdf8);
+        background: rgba(56, 189, 248, .1);
+    }
+
+.sj-mylist {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+
+    .sj-mylist[hidden] {
+        display: none !important;
+    }
+
+.sj-mylist-main {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.sj-mylist-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 1.02rem;
+}
+
+    .sj-mylist-title a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .sj-mylist-title a:hover {
+            color: var(--sj-brand, #38bdf8);
+        }
+
+    .sj-mylist-title .badge {
+        font-weight: 600;
+    }
+
+.sj-mylist-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+    font-size: .85rem;
+    opacity: .75;
+}
+
+.sj-mylist-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+/* ---------- Time + save button column ---------- */
+.sj-job {
+    align-items: flex-start;
+}
+
+.sj-job-side {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+    .sj-job-side .sj-posted {
+        white-space: nowrap;
+    }
+
+.sj-save {
+    width: 36px;
+    height: 36px;
+}
+    /* Save button with a text label (job details page) */
+    .sj-save.sj-save-text {
+        width: auto;
+        height: 38px;
+        padding: 0 14px;
+        gap: 8px;
+        font-size: .9rem;
+        font-weight: 600;
+    }

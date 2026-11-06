@@ -1,0 +1,21 @@
+﻿@model string
+@{
+    ViewData["Title"] = "Check your email";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center py-4">
+        <h1 class="h3 mb-3">Check your inbox</h1>
+        <p>We sent a verification link to <strong>@Model</strong>. It can take a minute to arrive, and it may land in spam.</p>
+
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info">@TempData["Info"]</div>
+        }
+
+        <form asp-action="ResendConfirmation" method="post">
+            <input type="hidden" name="email" value="@Model" />
+            <button type="submit" class="btn btn-outline-primary">Resend link</button>
+        </form>
+    </div>
+</div>

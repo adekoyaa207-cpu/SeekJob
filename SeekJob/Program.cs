@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SeekJob.Data;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
+using SeekJob.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,9 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
+builder.Services.AddHttpClient<IAppEmailSender, ResendEmailSender>();
+
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -55,6 +59,15 @@ builder.Services.AddRateLimiter(o =>
                 PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(10)
             }));
+
+    o.AddPolicy("email", httpContext =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(10)
+        }));
 });
 
 var app = builder.Build();
