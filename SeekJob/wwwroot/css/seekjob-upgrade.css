@@ -307,3 +307,173 @@
         font-size: .9rem;
         font-weight: 600;
     }
+/* ---------- Search & filters ---------- */
+.sj-filter {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "q q"
+        "state cat"
+        "more more"
+        "go go";
+}
+
+    .sj-filter .f-q {
+        grid-area: q;
+    }
+
+    .sj-filter .f-state {
+        grid-area: state;
+    }
+
+    .sj-filter .f-cat {
+        grid-area: cat;
+    }
+
+    .sj-filter .sj-more {
+        grid-area: more;
+    }
+
+    .sj-filter .f-go {
+        grid-area: go;
+    }
+
+    .sj-filter .form-control,
+    .sj-filter .form-select {
+        height: 46px;
+        min-width: 0;
+    }
+
+    .sj-filter .f-go {
+        height: 46px;
+        font-weight: 600;
+    }
+
+.sj-search {
+    position: relative;
+}
+
+    .sj-search svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        opacity: .55;
+        pointer-events: none;
+    }
+
+    .sj-search .form-control {
+        padding-left: 42px;
+    }
+
+.sj-more > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem;
+    color: var(--sj-brand, #38bdf8);
+}
+
+    .sj-more > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .sj-more > summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        margin-top: -3px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        transition: transform .15s;
+    }
+
+.sj-more[open] > summary::after {
+    transform: rotate(-135deg);
+    margin-top: 3px;
+}
+
+.sj-more-count {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--sj-brand, #38bdf8);
+    color: #00122e;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.sj-more-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+@media (min-width: 768px) {
+    .sj-filter {
+        padding: 14px;
+        grid-template-columns: 1fr 200px 200px auto;
+        grid-template-areas:
+            "q state cat go"
+            "more more more more";
+    }
+
+        .sj-filter .f-go {
+            padding: 0 30px;
+        }
+
+    .sj-more-grid {
+        grid-template-columns: 200px 200px;
+    }
+}
+
+/* ---------- Sort links ---------- */
+.sj-sort {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .85rem;
+}
+
+    .sj-sort > span {
+        opacity: .6;
+        margin-right: 4px;
+    }
+
+    .sj-sort a {
+        padding: 4px 12px;
+        border-radius: 999px;
+        opacity: .75;
+        color: inherit;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+
+        .sj-sort a:hover {
+            opacity: 1;
+        }
+
+        .sj-sort a.on {
+            border-color: var(--sj-brand, #38bdf8);
+            color: var(--sj-brand, #38bdf8);
+            opacity: 1;
+        }
+
+/* Keep the bookmark icon from collapsing on small screens */
+.sj-save svg {
+    flex: none;
+}

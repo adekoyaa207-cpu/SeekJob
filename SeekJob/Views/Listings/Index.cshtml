@@ -1,5 +1,4 @@
-﻿@using SeekJob.ViewModels
-@using SeekJob.Models
+﻿@using SeekJob.Models
 @model SeekJob.Controllers.ListingsController.IndexVm
 @functions {
     static string U(SeekJob.Controllers.ListingsController.IndexVm m, Action<Dictionary<string, string?>>? edit = null)
@@ -25,37 +24,11 @@
 
     static string Nice(object value) =>
         System.Text.RegularExpressions.Regex.Replace(value.ToString() ?? "", "(?<!^)([A-Z])", " $1");
-
-    static readonly (int Value, string Label)[] SalaryOptions =
-    {
-        (50000, "₦50,000+"), (100000, "₦100,000+"), (200000, "₦200,000+"),
-        (300000, "₦300,000+"), (500000, "₦500,000+"), (1000000, "₦1,000,000+")
-    };
 }
 @{
     var heading = !string.IsNullOrWhiteSpace(Model.State) ? "Jobs in " + Model.State : "Latest Jobs in Nigeria";
     ViewData["Title"] = heading + (Model.Page > 1 ? " - Page " + Model.Page : "");
     ViewData["Description"] = heading + " on SeekJob. Browse and search verified vacancies, internships and opportunities. Free for job seekers.";
-
-    var statePicker = new PickerVm
-    {
-        Name = "state",
-        Title = "Choose a state",
-        AllLabel = "All states",
-        Selected = Model.State,
-        Searchable = true,
-        Options = SeekJob.Models.NigeriaStates.All.Select(s => new PickerOption(s, s)).ToList()
-    };
-
-    var categoryPicker = new PickerVm
-    {
-        Name = "categoryId",
-        Title = "Choose a category",
-        AllLabel = "All categories",
-        Selected = Model.CategoryId?.ToString(),
-        Searchable = false,
-        Options = Model.Categories.Select(c => new PickerOption(c.Id.ToString(), c.Name)).ToList()
-    };
 
     var hasQ = !string.IsNullOrWhiteSpace(Model.Q);
     var hasState = !string.IsNullOrWhiteSpace(Model.State);
@@ -64,43 +37,54 @@
                     || Model.Experience.HasValue || Model.MinSalary.HasValue;
     var catName = hasCat ? Model.Categories.FirstOrDefault(c => c.Id == Model.CategoryId)?.Name : null;
     var minSalaryLabel = Model.MinSalary.HasValue ? "₦" + Model.MinSalary.Value.ToString("N0") + "+" : null;
+
+    var moreCount = (Model.JobType.HasValue ? 1 : 0) + (Model.WorkMode.HasValue ? 1 : 0);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-    <div>
-        <h1 class="h3 fw-bold mb-0">@heading</h1>
-        <div class="text-muted small">@Model.Total.ToString("N0") @(Model.Total == 1 ? "result" : "results")@(Model.TotalPages > 1 ? " · Page " + Model.Page + " of " + Model.TotalPages : "")</div>
-    </div>
+<div class="mb-3">
+    <h1 class="h3 fw-bold mb-0">@heading</h1>
+    <div class="text-muted small">@Model.Total.ToString("N0") @(Model.Total == 1 ? "result" : "results")@(Model.TotalPages > 1 ? " · Page " + Model.Page + " of " + Model.TotalPages : "")</div>
 </div>
 
-<form method="get" action="/jobs" class="sj-card p-2 p-md-3 mb-3" data-no-lock>
-    <div class="row g-2">
-        <div class="col-12 col-md-4">
-            <input name="q" value="@Model.Q" class="form-control" placeholder="Job title or keyword" aria-label="Keyword" />
-        </div>
-        <div class="col-6 col-md-3">
-            <partial name="_Picker" model="statePicker" />
-        </div>
-        <div class="col-6 col-md-3">
-            <partial name="_Picker" model="categoryPicker" />
-        </div>
-        <div class="col-12 col-md-2 d-grid">
-            <button class="btn btn-primary">Search</button>
-        </div>
+<form method="get" action="/jobs" class="sj-card sj-filter mb-3" data-no-lock>
+    <div class="sj-search f-q">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" stroke-linecap="round" /></svg>
+        <input name="q" value="@Model.Q" class="form-control" placeholder="Job title or keyword" aria-label="Keyword" autocomplete="off" />
     </div>
 
-    <div class="row g-2 mt-1">
-        <div class="col-6 col-md-3 col-lg">
-            <select name="jobType" class="form-select" aria-label="Job type" onchange="this.form.submit()">
+    <select name="state" class="form-select f-state" aria-label="State">
+        <option value="">All states</option>
+        @foreach (var s in NigeriaStates.All)
+        {
+            <option value="@s" selected="@(Model.State == s)">@s</option>
+        }
+    </select>
+
+    <select name="categoryId" class="form-select f-cat" aria-label="Category">
+        <option value="">All categories</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+        }
+    </select>
+
+    <details class="sj-more" open="@(moreCount > 0)">
+        <summary>
+            More filters
+            @if (moreCount > 0)
+            {
+                <span class="sj-more-count">@moreCount</span>
+            }
+        </summary>
+        <div class="sj-more-grid">
+            <select name="jobType" class="form-select" aria-label="Job type">
                 <option value="">Any job type</option>
                 @foreach (var v in Enum.GetValues<JobType>())
                 {
                     <option value="@v" selected="@(Model.JobType == v)">@Nice(v)</option>
                 }
             </select>
-        </div>
-        <div class="col-6 col-md-3 col-lg">
-            <select name="workMode" class="form-select" aria-label="Work mode" onchange="this.form.submit()">
+            <select name="workMode" class="form-select" aria-label="Work mode">
                 <option value="">Any work mode</option>
                 @foreach (var v in Enum.GetValues<WorkMode>())
                 {
@@ -108,32 +92,14 @@
                 }
             </select>
         </div>
-        <div class="col-6 col-md-3 col-lg">
-            <select name="experience" class="form-select" aria-label="Experience level" onchange="this.form.submit()">
-                <option value="">Any experience</option>
-                @foreach (var v in Enum.GetValues<ExperienceLevel>())
-                {
-                    <option value="@v" selected="@(Model.Experience == v)">@Nice(v)</option>
-                }
-            </select>
-        </div>
-        <div class="col-6 col-md-3 col-lg">
-            <select name="minSalary" class="form-select" aria-label="Minimum salary" onchange="this.form.submit()">
-                <option value="">Any salary</option>
-                @foreach (var o in SalaryOptions)
-                {
-                    <option value="@o.Value" selected="@(Model.MinSalary == o.Value)">@o.Label</option>
-                }
-            </select>
-        </div>
-        <div class="col-12 col-lg">
-            <select name="sort" class="form-select" aria-label="Sort by" onchange="this.form.submit()">
-                <option value="recommended" selected="@(Model.Sort == "recommended")">Sort: Recommended</option>
-                <option value="newest" selected="@(Model.Sort == "newest")">Sort: Newest</option>
-                <option value="salary" selected="@(Model.Sort == "salary")">Sort: Highest salary</option>
-            </select>
-        </div>
-    </div>
+    </details>
+
+    @if (Model.Sort != "recommended")
+    {
+        <input type="hidden" name="sort" value="@Model.Sort" />
+    }
+
+    <button type="submit" class="btn btn-primary f-go">Search</button>
 </form>
 
 @if (anyFilter)
@@ -167,7 +133,7 @@
         {
             <a class="sj-filter-chip" href="@U(Model, d => d["minSalary"] = null)" title="Remove filter">@minSalaryLabel <span aria-hidden="true">&times;</span></a>
         }
-        <a class="sj-filter-clear" href="@(Model.Sort == "recommended" ? "/jobs" : "/jobs?sort=" + Model.Sort)">Clear all</a>
+        <a class="sj-filter-clear" href="@(Model.Sort == "newest" ? "/jobs?sort=newest" : "/jobs")">Clear all</a>
     </div>
 }
 
@@ -177,6 +143,16 @@
         <h2 class="h5">No jobs found</h2>
         <p class="text-muted mb-3">Try a different keyword or clear the filters.</p>
         <a class="btn btn-primary" href="/jobs">Clear filters</a>
+    </div>
+}
+else
+{
+    <div class="d-flex justify-content-end mb-2">
+        <div class="sj-sort">
+            <span>Sort</span>
+            <a href="@U(Model, d => d["sort"] = null)" class="@(Model.Sort != "newest" && Model.Sort != "salary" ? "on" : "")">Recommended</a>
+            <a href="@U(Model, d => d["sort"] = "newest")" class="@(Model.Sort == "newest" ? "on" : "")">Newest</a>
+        </div>
     </div>
 }
 
