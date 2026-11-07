@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SeekJob.Services;
 using SeekJob.Data;
 using SeekJob.Models;
-
 namespace SeekJob.Controllers;
 
 [Authorize(Roles = "Admin")]
@@ -11,7 +11,13 @@ namespace SeekJob.Controllers;
 public class AdminController : Controller
 {
     private readonly ApplicationDbContext _db;
-    public AdminController(ApplicationDbContext db) => _db = db;
+    private readonly IServiceScopeFactory _scopes;
+
+    public AdminController(ApplicationDbContext db, IServiceScopeFactory scopes)
+    {
+        _db = db;
+        _scopes = scopes;
+    }
 
     public class RecentEmployer
     {
@@ -118,11 +124,32 @@ public class AdminController : Controller
         var listing = await _db.Listings.FirstOrDefaultAsync(l => l.Id == id);
         if (listing == null) return NotFound();
 
+        var wasLive = listing.Status == ListingStatus.Published;
+
         listing.Status = ListingStatus.Published;
         listing.PublishedAt = DateTime.UtcNow;
         listing.ExpiresAt = DateTime.UtcNow.AddDays(30);
         listing.RejectionReason = null;
         await _db.SaveChangesAsync();
+
+        if (!wasLive)
+        {
+            var listingId = listing.Id;
+            var log = HttpContext.RequestServices.GetRequiredService<ILogger<AdminController>>();
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = _scopes.CreateScope();
+                    var notify = scope.ServiceProvider.GetRequiredService<NotificationService>();
+                    await notify.NotifyNewListingAsync(listingId);
+                }
+                catch (Exception ex)
+                {
+                    log.LogError(ex, "New-listing notification failed for {Id}", listingId);
+                }
+            });
+        }
 
         TempData["Success"] = $"\"{listing.Title}\" is now live.";
         return RedirectToAction(nameof(Index));

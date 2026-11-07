@@ -60,6 +60,7 @@
         if (nowSaved) ids.unshift(id); else ids.splice(i, 1);
         write(ids);
         paint();
+        document.dispatchEvent(new CustomEvent('sj:save', { detail: { id: id, saved: nowSaved } }));
 
         if (nowSaved) {
             pulse();
@@ -74,6 +75,10 @@
     if (clearBtn) {
         clearBtn.addEventListener('click', function () {
             if (!confirm('Remove all saved jobs?')) return;
+            if (!confirm('Remove all saved jobs?')) return;
+            read().forEach(function (id) {
+                document.dispatchEvent(new CustomEvent('sj:save', { detail: { id: id, saved: false } }));
+            });
             write([]);
             paint();
             showEmpty();

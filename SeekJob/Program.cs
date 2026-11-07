@@ -47,6 +47,9 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
 builder.Services.AddHttpClient<IAppEmailSender, ResendEmailSender>();
+builder.Services.Configure<PushOptions>(builder.Configuration.GetSection("Push"));
+builder.Services.AddSingleton<PushService>();
+builder.Services.AddScoped<NotificationService>();
 
 builder.Services.AddRateLimiter(o =>
 {
@@ -66,6 +69,14 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(10)
+        }));
+    o.AddPolicy("push", httpContext =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 300,
             Window = TimeSpan.FromMinutes(10)
         }));
 });

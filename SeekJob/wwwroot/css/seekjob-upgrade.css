@@ -477,3 +477,62 @@
 .sj-save svg {
     flex: none;
 }
+/* ---------- Notification permission banner ---------- */
+.sj-push-banner {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 1080;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: #0b1633;
+    color: #fff;
+    border: 1px solid rgba(56, 189, 248, .45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+    animation: sjUp .25s ease;
+}
+
+    .sj-push-banner .txt {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1 1 220px;
+        font-size: .92rem;
+    }
+
+        .sj-push-banner .txt span {
+            opacity: .75;
+            font-size: .82rem;
+        }
+
+    .sj-push-banner .btns {
+        display: flex;
+        gap: 8px;
+    }
+
+@keyframes sjUp {
+    from {
+        transform: translateY(12px);
+        opacity: 0;
+    }
+
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@media (max-width: 767px) {
+    .sj-push-banner {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+    /* sits above the "How to apply" bar */
+}

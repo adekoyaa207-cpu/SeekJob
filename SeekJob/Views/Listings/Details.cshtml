@@ -18,7 +18,7 @@
     ViewData["Description"] = Model.Title + " at " + Model.EmployerProfile.CompanyName + " in " + loc + ". " + plain;
     ViewData["NoIndex"] = expired;
 }
-   <article class="sj-panel">
+<article class="sj-panel" data-listing-id="@Model.Id">
     <div class="d-flex justify-content-between align-items-center">
         <a href="/jobs" class="small">&larr; All jobs</a>
         <button type="button" class="sj-save sj-save-text" data-id="@Model.Id" aria-pressed="false" aria-label="Save job" title="Save job">

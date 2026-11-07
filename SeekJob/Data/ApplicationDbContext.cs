@@ -16,6 +16,10 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>, IDataProtec
     public DbSet<SavedListing> SavedListings => Set<SavedListing>();
     public DbSet<ListingReport> ListingReports => Set<ListingReport>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<PushInterest> PushInterests => Set<PushInterest>();
+    public DbSet<EmployerNudge> EmployerNudges => Set<EmployerNudge>();
+    public DbSet<NudgeOptOut> NudgeOptOuts => Set<NudgeOptOut>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -25,5 +29,11 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>, IDataProtec
         b.Entity<Listing>().Property(x => x.SalaryMin).HasPrecision(18, 2);
         b.Entity<Listing>().Property(x => x.SalaryMax).HasPrecision(18, 2);
         b.Entity<Category>().HasIndex(x => x.Slug).IsUnique();
+
+        b.Entity<PushDevice>().HasIndex(x => x.Endpoint).IsUnique();
+        b.Entity<PushInterest>().HasIndex(x => new { x.PushDeviceId, x.ListingId, x.Kind }).IsUnique();
+        b.Entity<PushInterest>().HasIndex(x => x.EmployerProfileId);
+        b.Entity<EmployerNudge>().HasIndex(x => new { x.EmployerProfileId, x.Kind, x.ListingId });
+        b.Entity<NudgeOptOut>().HasIndex(x => x.UserId).IsUnique();
     }
 }

@@ -265,6 +265,35 @@ namespace SeekJob.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("SeekJob.Models.EmployerNudge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EmployerProfileId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int?>("ListingId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployerProfileId", "Kind", "ListingId");
+
+                    b.ToTable("EmployerNudges");
+                });
+
             modelBuilder.Entity("SeekJob.Models.EmployerProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -447,6 +476,106 @@ namespace SeekJob.Migrations
                     b.ToTable("ListingReports");
                 });
 
+            modelBuilder.Entity("SeekJob.Models.NudgeOptOut", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("NudgeOptOuts");
+                });
+
+            modelBuilder.Entity("SeekJob.Models.PushDevice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("LastDigestAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastPushAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.ToTable("PushDevices");
+                });
+
+            modelBuilder.Entity("SeekJob.Models.PushInterest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EmployerProfileId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PushDeviceId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RemindedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployerProfileId");
+
+                    b.HasIndex("PushDeviceId", "ListingId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("PushInterests");
+                });
+
             modelBuilder.Entity("SeekJob.Models.SavedListing", b =>
                 {
                     b.Property<int>("Id")
@@ -553,6 +682,17 @@ namespace SeekJob.Migrations
                     b.Navigation("Listing");
                 });
 
+            modelBuilder.Entity("SeekJob.Models.PushInterest", b =>
+                {
+                    b.HasOne("SeekJob.Models.PushDevice", "PushDevice")
+                        .WithMany("Interests")
+                        .HasForeignKey("PushDeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PushDevice");
+                });
+
             modelBuilder.Entity("SeekJob.Models.SavedListing", b =>
                 {
                     b.HasOne("SeekJob.Models.Listing", "Listing")
@@ -572,6 +712,11 @@ namespace SeekJob.Migrations
             modelBuilder.Entity("SeekJob.Models.EmployerProfile", b =>
                 {
                     b.Navigation("Listings");
+                });
+
+            modelBuilder.Entity("SeekJob.Models.PushDevice", b =>
+                {
+                    b.Navigation("Interests");
                 });
 #pragma warning restore 612, 618
         }
